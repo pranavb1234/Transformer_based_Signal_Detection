@@ -17,7 +17,7 @@ from torch.optim import AdamW
 from torch.utils.data import DataLoader
 
 from src.dataset import make_dataloaders
-from src.models import CAMST, PlainTemporalTransformer
+from src.models import CAMST, CompactCNN, PlainTemporalTransformer
 
 
 def set_seed(seed: int) -> None:
@@ -93,6 +93,8 @@ def build_model(config: dict[str, Any], architecture: str, patch_mode: str, bias
     }
     if architecture == "plain":
         return PlainTemporalTransformer(patch_size=config["training"]["baseline_patch_size"], **common)
+    if architecture == "cnn":
+        return CompactCNN(window_samples=config["signal"]["window_samples"], num_classes=len(config["classes"]))
     if architecture == "camst":
         return CAMST(
             patch_mode=patch_mode,
@@ -101,7 +103,7 @@ def build_model(config: dict[str, Any], architecture: str, patch_mode: str, bias
             nominal_frequency_hz=config["signal"]["nominal_frequency_hz"],
             **common,
         )
-    raise ValueError("architecture must be 'plain' or 'camst'.")
+    raise ValueError("architecture must be 'plain', 'cnn', or 'camst'.")
 
 
 def plot_learning_curves(history: list[dict[str, float]], output_path: Path) -> None:
@@ -219,7 +221,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="Training seed.")
     parser.add_argument("--max-epochs", type=int, default=None, help="Optional lower limit for smoke experiments.")
     parser.add_argument("--tiny-overfit", action="store_true", help="Run the eight-sample overfit check only.")
-    parser.add_argument("--architecture", choices=("plain", "camst"), default="plain", help="Classifier to train.")
+    parser.add_argument("--architecture", choices=("plain", "cnn", "camst"), default="plain", help="Classifier to train.")
     parser.add_argument("--patch-mode", choices=("single", "multi"), default="multi", help="CAMST patch-stream ablation.")
     parser.add_argument("--bias-mode", choices=("none", "distance", "full"), default="full", help="CAMST attention-bias ablation.")
     arguments = parser.parse_args()

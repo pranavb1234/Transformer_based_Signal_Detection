@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 4 is implemented: CAMST, a multi-scale temporal transformer with optional nominal-cycle attention bias. It has not been executed locally because Python 3.11 is not installed on this computer.
+Checkpoint 5 comparison code is implemented, but no training has run because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -49,6 +49,7 @@ python -m src.signals --plot reports/waveform_examples.png
 python -m src.dataset --mode smoke --output data/smoke
 python -m src.train --dataset data/smoke --run-dir artifacts/plain_transformer_smoke --max-epochs 3
 python -m src.train --architecture camst --dataset data/smoke --run-dir artifacts/camst_smoke --max-epochs 3
+python -m src.baselines --dataset data/smoke --run-dir artifacts/dwt_svm_smoke
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
@@ -94,6 +95,18 @@ python -m src.train --architecture camst --patch-mode multi --bias-mode distance
 python -m src.train --architecture camst --patch-mode multi --bias-mode full --dataset data/smoke --run-dir artifacts/camst_c_smoke --max-epochs 3
 python -m src.models --plot-bias reports/cycle_bias_head0.png --head 0
 ```
+
+## Historical baselines and frozen comparisons
+
+`--architecture cnn` selects a compact 1D CNN baseline. `python -m src.baselines` runs the historical DWT+RBF-SVM baseline: db4 level-4 coefficients become energy, RMS, and standard-deviation features for every band; the scaler and SVM fit only the training split, while `C ∈ {0.1, 1, 10}` is selected only with validation macro-F1.
+
+Run all four frozen transformer variants separately for seeds 42, 43, and 44 with:
+
+```powershell
+python -m src.experiments --dataset data/smoke --output artifacts/transformer_comparison_smoke --max-epochs 3
+```
+
+Each run has its own checkpoint, configuration, logs, and output directory. No command loads the test split; held-out testing belongs to the next evaluation checkpoint. CNN/DWT methods are comparison baselines, not mandatory CAMST preprocessing.
 
 ## Existing-data audit
 

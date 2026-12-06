@@ -57,6 +57,15 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - Tests cover token and attention shapes, attention normalization, CLS-bias zeroing, bias symmetry, gradients, and disabled-bias output.
 - The training CLI can run smoke-only CAMST variants without loading the test split, and `python -m src.models` writes a relative-bias diagnostic plot.
 
+## Checkpoint 5 — Historical baselines and frozen comparisons
+
+**Status:** Implemented on 2026-12-06; not executed because Python 3.11 is unavailable on PATH.
+
+- A compact 1D CNN baseline is selectable through the shared train/validation workflow.
+- The DWT+SVM baseline uses db4 features (per-band energy/RMS/std), train-only scaling, and RBF `C` selection on validation macro-F1.
+- `src.experiments` schedules four frozen transformer variants for separate output folders and seeds 42/43/44.
+- No metrics, runtime, or training-completion claim has been made; all test data remains unread.
+
 ### Next checkpoint after approval
 
-Checkpoint 5: add historical CNN/DWT+SVM baselines and run frozen-config comparisons only after the simulator and smoke workflow have been executed.
+Checkpoint 6: evaluate only completed, frozen runs on held-out test parents, including noise/frequency stress tests and latency benchmarks.

@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from src.models import CAMST, PlainTemporalTransformer
+from src.models import CAMST, CompactCNN, PlainTemporalTransformer
 
 
 def test_plain_transformer_output_shape_and_gradients() -> None:
@@ -20,6 +20,14 @@ def test_plain_transformer_output_shape_and_gradients() -> None:
 def test_plain_transformer_rejects_wrong_input_shape() -> None:
     with pytest.raises(ValueError, match="Expected"):
         PlainTemporalTransformer()(torch.randn(2, 1279))
+
+
+def test_compact_cnn_output_shape_and_gradients() -> None:
+    model = CompactCNN()
+    logits = model(torch.randn(4, 1280))
+    assert logits.shape == (4, 9)
+    logits.sum().backward()
+    assert model.features[0].weight.grad is not None
 
 
 def test_camst_multiscale_shape_attention_and_bias_properties() -> None:

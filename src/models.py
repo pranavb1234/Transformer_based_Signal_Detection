@@ -68,6 +68,31 @@ class PlainTemporalTransformer(nn.Module):
         return self.classifier(self.final_norm(encoded[:, 0]))
 
 
+class CompactCNN(nn.Module):
+    """Small 1D CNN retained strictly as a historical waveform baseline."""
+
+    def __init__(self, window_samples: int = 1280, num_classes: int = 9) -> None:
+        super().__init__()
+        self.window_samples = window_samples
+        self.features = nn.Sequential(
+            nn.Conv1d(1, 16, kernel_size=7, padding=3),
+            nn.GELU(),
+            nn.MaxPool1d(2),
+            nn.Conv1d(16, 32, kernel_size=5, padding=2),
+            nn.GELU(),
+            nn.MaxPool1d(2),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.classifier = nn.Linear(64, num_classes)
+
+    def forward(self, waveforms: torch.Tensor) -> torch.Tensor:
+        if waveforms.ndim != 2 or waveforms.shape[1] != self.window_samples:
+            raise ValueError(f"Expected [batch, {self.window_samples}], got {tuple(waveforms.shape)}.")
+        return self.classifier(self.features(waveforms.unsqueeze(1)).squeeze(-1))
+
+
 class CycleAwareAttention(nn.Module):
     """Explicit multi-head attention with an optional nominal-cycle relative bias."""
 
