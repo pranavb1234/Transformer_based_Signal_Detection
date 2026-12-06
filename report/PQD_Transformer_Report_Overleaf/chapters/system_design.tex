@@ -1,0 +1,18 @@
+\chapter{System Design and Software Architecture}
+\section{Design Principles}
+The implementation is organised as ordinary Python modules rather than a hidden notebook workflow. The guiding principles are reproducibility, readable electrical assumptions, separation of training and evaluation, and safe handling of absent model weights. Every experiment is intended to retain the configuration, split manifest, class map, training history, and best checkpoint.
+
+\section{Module Responsibilities}
+The signal module creates clean parents and separate noise derivatives. The dataset module applies the group split and persists arrays and metadata. The model module contains the baseline transformer, CNN, and CAMST. Training reads only train and validation splits. Evaluation restores frozen weights and reads the test split only after selection. The dashboard is an inference interface and refuses to use random weights.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={draw,rounded corners,align=center,minimum width=28mm,minimum height=9mm,font=\small}]
+\node (s) {Signal simulator};\node[right=of s] (d) {Dataset and\\manifest};\node[right=of d] (t) {Training};\node[right=of t] (e) {Frozen evaluation};\node[below=of t] (a) {Dashboard inference};
+\draw[->](s)--(d);\draw[->](d)--(t);\draw[->](t)--(e);\draw[->](t)--(a);\end{tikzpicture}
+\caption{Separation of data generation, model selection, evaluation, and inference.}\end{figure}
+
+\section{Data Integrity Controls}
+The simulator records event bounds and nuisance parameters. Noise is calculated from clean signal power, rather than by an arbitrary additive scale. The split manifest records the parent ID assigned to each partition. The dataset writer refuses to overwrite an existing populated folder. Training creates a new run folder and evaluation creates a new output folder. These restrictions are deliberate safeguards against accidental replacement of prior evidence.
+
+\section{Inference Interface}
+The dashboard has three tabs. The simulator tab allows a user to inspect a synthetic waveform and, when a checkpoint is available, view probabilities and inference time. The CSV tab accepts exactly 1280 finite samples in a single row or column and informs the user that the data must be per-unit voltage sampled at 6400 Hz. The results tab reads saved evaluation files rather than embedding performance numbers in the user interface.

@@ -1,0 +1,12 @@
+\chapter{Literature Review}
+\section{Power-Quality Event Definitions}
+IEEE~1159 provides terminology for sags, swells, interruptions, waveform distortion, and voltage fluctuations~\cite{ieee1159}. These definitions motivate the signal classes but do not certify the simplified simulator parameter ranges used here.
+
+\section{Feature-Based Classification}
+Wavelet features with conventional classifiers remain useful baselines because they reduce a waveform to interpretable band statistics. Their limitation for this study is that hand-designed features may discard temporal relationships that a sequence model could learn.
+
+\section{Deep Learning for PQD}
+CNN and time-frequency image approaches can learn discriminative representations, but conversion to images introduces a preprocessing decision. The present design evaluates whether multi-scale temporal tokens can use the original waveform directly. Transformer attention is particularly suitable for relating short transient patterns to longer voltage-envelope changes~\cite{vaswani2017}.
+
+\section{Research Gap}
+Many synthetic-data studies report random sample splits that can accidentally place strongly related variants in both training and evaluation partitions. This project treats parent identity as the grouping unit and preserves raw amplitude information. It also explicitly tests whether a nominal-cycle positional prior helps or hurts under frequency shift.

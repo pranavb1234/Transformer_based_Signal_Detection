@@ -1,0 +1,28 @@
+\chapter{Experimental Procedure and Research Methodology}
+\section{Signal Contract}
+The nominal frequency is \SI{50}{Hz}; sampling frequency is \SI{6400}{Hz}; and each window has $N=1280$ samples, representing ten nominal cycles. For sample index $n$, time is
+\begin{equation}\label{eq:time}t_n=\frac{n}{f_s},\qquad n=0,\ldots,1279.\end{equation}
+The nominal sinusoid is $s(t)=\sin(2\pi ft+\phi)$. Sag, swell, and interruption use an event gate $g(t)$; harmonic components use the third, fifth, and seventh orders; and transient components are evaluated only after their start time.
+
+\section{Classes and Noise}
+\begin{table}[h]\centering\caption{Primary mutually exclusive classes.}\begin{tabular}{ll}\toprule ID & Class\\\midrule
+0 Normal\\1 Sag\\2 Swell\\3 Interruption\\4 Harmonics\\5 Flicker\\6 Oscillatory transient\\7 Sag + harmonics\\8 Swell + harmonics\\\bottomrule\end{tabular}\end{table}
+Gaussian noise is added only after a clean parent is generated. For requested SNR, noise power is
+\begin{equation}P_n=\frac{\mathrm{mean}(x_{\mathrm{clean}}^2)}{10^{\mathrm{SNR}_{dB}/10}}.\end{equation}
+Cycle RMS is $\sqrt{\mathrm{mean}(x^2)}$. Per-window peak normalization and z-scoring are avoided because they could erase the amplitude evidence associated with sag and swell.
+
+\section{Split Protocol}
+For each class, parent IDs are assigned to a 70/15/15 train/validation/test split before clean, 30 dB, and 40 dB variants are created. Therefore derivatives of a parent remain within one split. The manifest, class map, metadata, arrays, and configuration are saved with each dataset.
+
+\section{CAMST Architecture}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=2mm, every node/.style={draw,rounded corners,align=center,minimum height=8mm,font=\small}]
+\node (x) {Raw voltage\\$[B,1280]$};\node[right=of x] (p) {P=16,64,128\\80+20+10 tokens};\node[right=of p] (e) {Scale and sinusoidal\\position embeddings};\node[right=of e] (a) {3 cycle-aware\\transformer blocks};\node[right=of a] (y) {CLS head\\9 logits};\draw[->] (x)--(p);\draw[->](p)--(e);\draw[->](e)--(a);\draw[->](a)--(y);\end{tikzpicture}
+\caption{CAMST processing pipeline.}\label{fig:camst}
+\end{figure}
+The three patch streams are projected separately to dimension 64, concatenated, and prepended with a CLS token, yielding 111 tokens. Each of three pre-norm blocks uses four attention heads and a 128-dimensional GELU feed-forward network. For patch centres $c_i,c_j$, the full relative bias is
+\begin{equation}\label{eq:bias}b_{hij}=a_h\cos\left(\frac{2\pi f_0(c_i-c_j)}{f_s}\right)-\mathrm{softplus}(d_h)\frac{|c_i-c_j|}{1280}.\end{equation}
+Bias terms involving CLS are fixed to zero. The cosine is a nominal-cycle alignment prior, not an instantaneous frequency estimate.
+
+\section{Training and Baselines}
+Cross-entropy consumes raw logits. AdamW uses learning rate $3\times10^{-4}$ and weight decay $10^{-2}$. Validation macro-F1 selects checkpoints, with patience seven. The plain P=64 transformer, compact 1D CNN, and db4 DWT/RBF-SVM are comparison systems. SVM scaling is fit on training features only, and its $C$ parameter is selected only on validation data.

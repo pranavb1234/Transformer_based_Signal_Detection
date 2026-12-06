@@ -1,0 +1,10 @@
+\chapter{Reproducibility Commands}
+\begin{lstlisting}[language={},caption={Documented workflow.}]
+python -m src.signals --plot reports/waveform_examples.png
+pytest
+python -m src.dataset --mode smoke --output data/smoke
+python -m src.train --dataset data/smoke --tiny-overfit
+python -m src.train --architecture camst --dataset data/smoke --run-dir artifacts/camst_smoke --max-epochs 3
+python -m src.evaluate --run-dir artifacts/camst_smoke --dataset data/smoke --output artifacts/camst_evaluation_smoke
+streamlit run app.py
+\end{lstlisting}

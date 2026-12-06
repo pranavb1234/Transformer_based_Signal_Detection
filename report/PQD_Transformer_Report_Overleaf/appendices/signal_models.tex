@@ -1,0 +1,12 @@
+\chapter{Detailed Signal Models}
+\section{Normal and RMS Reference}
+The nominal instantaneous waveform is $s(t)=\sin(2\pi ft+\phi)$. For a unit-peak sinusoid, the nominal RMS value is $1/\sqrt{2}$. The simulator adds small phase, frequency, gain, and DC-offset variation across all classes so that class identity is not determined by one fixed waveform alignment.
+
+\section{Amplitude Variations}
+For an event gate $g(t)$, sag is represented by $(1-ag(t))s(t)$ and swell by $(1+ag(t))s(t)$. Interruption uses a much larger attenuation. Event durations are selected to remain visibly inside the ten-cycle record. This creates a finite observation problem: the model sees an event in context rather than an indefinitely long steady-state measurement.
+
+\section{Distortion and Transients}
+The harmonic waveform adds components at integer multiples of the nominal frequency. Flicker modulates the amplitude at a low frequency. The oscillatory transient adds a decaying sinusoid after its event time. The transient equation is evaluated only after onset to avoid an invalid exponential for pre-event samples. Combined sag-harmonic and swell-harmonic classes use an amplitude envelope applied to a harmonic waveform.
+
+\section{Why the Classes Are Mutually Exclusive}
+The nine labels capture a limited, clearly specified taxonomy. Arbitrary simultaneous events would require either additional composite labels or a multi-label target. Treating every possible combination as a single-label class would obscure the experimental question and create sparsely represented categories.

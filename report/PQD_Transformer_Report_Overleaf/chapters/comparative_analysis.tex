@@ -1,0 +1,21 @@
+\chapter{Comparative Analysis of Existing Approaches}
+\section{Comparison Criteria}
+Prior PQD studies differ in their input representation, the point at which domain knowledge is introduced, and the way they report generalisation. A fair comparison must separate the classifier from the data split. An excellent score from a sample-wise split can be less informative than a modest score from a parent-group split if noise variants or nearly identical simulations occur on both sides of the split.
+
+The comparison in this project therefore uses five criteria: preservation of waveform amplitude, temporal localisation, multi-scale coverage, computational transparency, and resistance to data leakage. These criteria are not performance rankings; they identify what each modelling family is designed to represent.
+
+\begin{table}[h]\centering\small\caption{Methodological comparison.}\begin{tabular}{p{0.18\textwidth}p{0.19\textwidth}p{0.2\textwidth}p{0.29\textwidth}}\toprule
+Approach & Input & Main strength & Main limitation for this study\\\midrule
+DWT + SVM & Hand-engineered sub-band statistics & Compact, interpretable baseline & Timing relations are summarised before classification\\
+S-transform image + CNN & Time-frequency image & Local visual patterns & Depends on transform/image settings and does not directly use raw amplitude sequence\\
+1D CNN & Raw waveform & Efficient local pattern extraction & Receptive field must be designed for long-duration and short transient events\\
+Plain transformer & Fixed temporal patches & Global token interactions & One patch scale may not suit both transients and envelope variations\\
+CAMST & Multi-scale raw patches & Simultaneous local/global temporal context & Requires controlled ablation to establish value of each added mechanism\\\bottomrule\end{tabular}\end{table}
+
+\section{Relationship to Previous Project Work}
+The earlier project artefacts in this workspace include MATLAB waveform scripts and S-transform image folders. They are valuable for understanding the original signal families and for motivating a historical image baseline. They are not silently reused as raw waveform training data because image pixels do not preserve the sampling, units, parent identity, or event interval required by the new protocol.
+
+The current approach changes one central assumption: instead of asking a classifier to recognise a transformed image, it asks a sequence model to learn from the sampled voltage waveform. This creates a more direct link between the measurement, the event envelope, and the final model input. It also makes the effect of amplitude preservation explicit: an independent normalisation of each record could remove the distinguishing evidence for sag and swell.
+
+\section{Expected Ablation Logic}
+The comparison is intentionally incremental. The plain P=64 temporal transformer is the reference. Adding multiple scales tests whether patch duration is important. Adding distance bias tests whether locality helps. Finally, adding nominal-cycle cosine bias tests a physically motivated positional prior. Each step must use frozen split IDs, the same held-out parents, and multiple seeds. If a later component reduces robustness under frequency shift, that is a result to report rather than a mechanism to conceal.

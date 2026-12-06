@@ -1,0 +1,14 @@
+\chapter{Results and Discussion}
+\section{Verification Status}
+At the time of writing, executable verification has not occurred because the project runtime was unavailable. It would be academically incorrect to populate this chapter with estimated accuracy, confusion matrices, latency, or comparative claims. The implementation saves the required JSON, CSV, plot, checkpoint, and manifest artefacts when runs are completed.
+
+\section{Planned Reporting Protocol}
+Final tables will report validation macro-F1 for checkpoint selection and held-out test accuracy, macro-F1, per-class F1, and confusion matrices after configurations are frozen. Noise stress will use clean held-out parents with clean, 40, 30, 20, and 10 dB variants. Frequency stress will use separately generated 49.5 Hz and 50.5 Hz records. Latency will use a documented warm-up and repeated single-window forward-pass protocol.
+
+\begin{table}[h]\centering\caption{Result table template; values must be filled only from saved runs.}\begin{tabular}{llll}\toprule Model & Seed & Validation macro-F1 & Test macro-F1\\\midrule Plain transformer & 42 & Pending & Pending\\ CAMST full bias & 42 & Pending & Pending\\ CNN baseline & 42 & Pending & Pending\\ DWT/SVM & N/A & Pending & Pending\\\bottomrule\end{tabular}\end{table}
+
+\section{Interpretation Framework}
+The ablation compares a plain single-scale transformer, a multi-scale model without bias, one with distance bias, and one with full cycle bias. The successive comparisons isolate multi-scale representation, locality, and nominal-cycle alignment. Identical held-out parent IDs and multiple seeds are required for paired interpretation.
+
+\section{Limitations}
+Synthetic data cannot establish field generalisation. The short window may not capture the complete dynamics of low-frequency flicker. Existing local PNG data is not raw waveform evidence for CAMST, and no compatible external dataset has been evaluated. The model is a monitoring prototype, not a protective relay.

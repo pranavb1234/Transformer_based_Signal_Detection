@@ -1,0 +1,12 @@
+\chapter{Detailed Evaluation Protocol}
+\section{Before Test Evaluation}
+Model architecture, training hyperparameters, split manifest, and selected checkpoint must be frozen after validation selection. The test split must not determine the number of epochs, patch sizes, bias mode, SVM parameters, or the presentation of the model.
+
+\section{Metrics}
+Accuracy gives the fraction of correctly classified windows. Macro-F1 gives equal importance to every class and is therefore preferred for model selection in a balanced or approximately balanced study. Per-class F1 and confusion matrices reveal whether an aggregate score conceals systematic confusion between visually similar events.
+
+\section{Stress Tests}
+Noise stress is applied to clean held-out parents at clean, 40, 30, 20, and 10 dB. Frequency stress uses 49.5 Hz and 50.5 Hz records that are reported separately from the main test. The design explicitly anticipates that a cycle-aware prior may behave differently when the fundamental departs from its nominal value.
+
+\section{Latency Reporting}
+Latency is measured on one waveform at a time after warm-up passes. The report must identify the device, operating system, number of warm-ups, number of timed passes, median latency, and 95th percentile. A latency number without this protocol is not comparable across systems.

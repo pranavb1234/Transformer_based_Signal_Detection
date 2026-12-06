@@ -1,0 +1,23 @@
+\chapter{Introduction}
+\section{Background}
+Modern electrical loads increasingly contain power-electronic converters, controllers, and digital systems whose operation can be affected by deviations from a nominal sinusoidal supply. Voltage sag, swell, interruption, harmonic distortion, flicker, and transient events are commonly studied power-quality phenomena. IEEE~1159 distinguishes short-duration RMS variations from waveform distortion and voltage fluctuations~\cite{ieee1159}.
+
+Earlier project material in this workspace used MATLAB scripts and S-transform images. Such images are useful historical artefacts, but they do not preserve a transparent raw-signal contract for a temporal model. This project therefore investigates direct classification of sampled voltage trajectories.
+
+\section{Problem Statement}
+The objective is to classify a fixed-duration per-unit voltage waveform into one of nine mutually exclusive classes while avoiding leakage between noise variants of the same clean parent waveform. The system must expose its data protocol, save configurations and splits, and report only measured results.
+
+\section{Objectives}
+\begin{enumerate}[label=\arabic*.]
+\item Generate reproducible raw voltage waveforms for nine PQD classes.
+\item Construct parent-level train, validation, and test splits before augmentation.
+\item Implement a plain temporal transformer and the CAMST model.
+\item Compare the primary model with compact CNN and DWT/SVM baselines.
+\item Provide held-out evaluation, stress testing, and an inference dashboard.
+\end{enumerate}
+
+\section{Previous-Presentation Summary}
+The preceding presentation explored wavelet and S-transform-based classification concepts, including image-oriented CNN experiments. The current work retains that history as a baseline reference while shifting the primary research question to direct one-dimensional waveform learning.
+
+\section{Progress Since the Previous Presentation}
+The current repository adds a nine-class simulator, leakage-safe split manifest, PyTorch models, baseline implementations, evaluation scripts, a Streamlit interface, and reproducibility documentation. Runtime experiments remain pending and are not represented as completed results.
