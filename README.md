@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 0 is complete: repository setup and data compatibility audit only. No model, dataset generator, or training workflow has been implemented yet.
+Checkpoint 1 is implemented: waveform simulation, clean-example plotting, and unit tests. It has not been executed locally because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -45,12 +45,26 @@ pip install -r requirements.txt
 These commands will become available as their checkpoints are implemented:
 
 ```powershell
+python -m src.signals --plot reports/waveform_examples.png
 python -m src.dataset --help
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
 pytest
 ```
+
+## Electrical waveform simulator
+
+`src/signals.py` creates the nine mutually exclusive classes as float32, 1280-sample per-unit instantaneous-voltage waveforms. It preserves amplitude: there is no per-window peak normalization or z-scoring, because that would erase the sag/swell evidence. Cycle RMS is `sqrt(mean(x²))`, with a nominal sinusoidal RMS reference of approximately 0.707 p.u.
+
+Generate the required clean-example figure after installing the environment:
+
+```powershell
+python -m src.signals --plot reports/waveform_examples.png
+pytest tests/test_signals.py
+```
+
+The orange region in the figure marks the event interval where one exists. Flicker is an exception: it is a full-window low-frequency amplitude modulation, so its 0.2-second window may not fully expose slow flicker behaviour.
 
 ## Existing-data audit
 

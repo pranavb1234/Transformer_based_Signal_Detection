@@ -28,4 +28,8 @@
 
 ### Next checkpoint
 
-Checkpoint 1: implement and test the nine-class electrical waveform simulator only. Do not train a model.
+Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable on PATH. It includes the nine-class waveform equations, separate Gaussian noise, clean-example plotting, and tests for shape, finiteness, determinism, event bounds, RMS ordering, harmonic spectral energy, and measured SNR. No training code was added.
+
+### Next checkpoint after approval
+
+Checkpoint 2: create leakage-safe parent-level train/validation/test splits and a smoke dataset. Do not train a model.
