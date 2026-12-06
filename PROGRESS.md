@@ -92,6 +92,14 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - Three public candidates were assessed and rejected for now because of restricted access, sampling/taxonomy mismatch, or incompatible fault labels.
 - `reports/research_summary.md` records source links, data-compatibility findings, current implementation status, and limitations without inventing metrics.
 
+## Checkpoint 9 — Final integration and viva preparation
+
+**Status:** Documentation completed on 2026-12-06; runtime integration remains blocked by the missing Python 3.11 interpreter.
+
+- Final reproduction workflow, troubleshooting, architecture explanation, viva guide, and completion checklist are documented.
+- Static `git diff --check` has passed throughout implementation.
+- The clean-environment workflow, full test suite, dashboard launch, generated plots, and measured results are not complete and are listed explicitly in `reports/final_checklist.md`.
+
 ### Next checkpoint after approval
 
 Checkpoint 9: run the documented workflow in a Python 3.11 environment, execute tests, then fix only verified integration defects and prepare final reproduction/viva documentation.

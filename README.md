@@ -123,6 +123,29 @@ The external-data audit and research limitations are documented in [reports/rese
 
 Start the dashboard with `streamlit run app.py`. The simulator displays a generated waveform, prediction, softmax scores, cycle RMS, and CPU inference time. CSV classification accepts only exactly 1280 finite per-unit samples at 6400 Hz. The results tab reads only saved `test_metrics.json` files. If no valid checkpoint exists, inference is disabled with a helpful message—there are never random predictions.
 
+## Reproduction workflow
+
+After installing Python 3.11 and dependencies, run each command only once its output folder is absent or intentionally renamed:
+
+```powershell
+python -m src.signals --plot reports/waveform_examples.png
+pytest
+python -m src.dataset --mode smoke --output data/smoke
+python -m src.train --dataset data/smoke --tiny-overfit
+python -m src.train --architecture camst --dataset data/smoke --run-dir artifacts/camst_smoke --max-epochs 3
+python -m src.evaluate --run-dir artifacts/camst_smoke --dataset data/smoke --output artifacts/camst_evaluation_smoke
+streamlit run app.py
+```
+
+For final comparisons, use frozen configuration and seeds 42, 43, and 44: `python -m src.experiments --dataset data/smoke --output artifacts/transformer_comparison_smoke`. Evaluate each completed run in a distinct directory before aggregation. See [reports/final_checklist.md](reports/final_checklist.md) for the current verification status and [reports/viva_guide.md](reports/viva_guide.md) for presentation notes.
+
+## Troubleshooting
+
+- **`python` or `py` is not recognized:** install Python 3.11, reopen PowerShell, and create the `.venv` shown above.
+- **A command refuses to overwrite a directory:** choose a new `--output` or `--run-dir`; this protects prior experiment artifacts.
+- **Dashboard says no checkpoint is found:** train a model first and enter the directory containing `best_checkpoint.pt` and `summary.json`.
+- **CSV upload is rejected:** provide exactly 1280 finite per-unit voltage samples at 6400 Hz in one row or one column; no resampling occurs in the app.
+
 ## Existing-data audit
 
 | Location | Finding | Compatibility |
