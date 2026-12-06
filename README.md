@@ -115,6 +115,10 @@ Each run has its own checkpoint, configuration, logs, and output directory. No c
 
 Use `python -m src.evaluate --aggregate artifacts --output reports/evaluation_runs.json` after evaluating multiple frozen runs to collect the seed-level records for an ablation table. Comparisons are valid only where the same dataset manifest and held-out parents were used.
 
+## Research and external validation
+
+The external-data audit and research limitations are documented in [reports/research_summary.md](reports/research_summary.md). No compatible external raw-waveform dataset has been obtained or evaluated. The local S-Transform images and MATLAB scripts are preserved as historical material and must not be represented as external validation.
+
 ## Dashboard
 
 Start the dashboard with `streamlit run app.py`. The simulator displays a generated waveform, prediction, softmax scores, cycle RMS, and CPU inference time. CSV classification accepts only exactly 1280 finite per-unit samples at 6400 Hz. The results tab reads only saved `test_metrics.json` files. If no valid checkpoint exists, inference is disabled with a helpful message—there are never random predictions.

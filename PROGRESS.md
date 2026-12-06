@@ -84,6 +84,14 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - Model loading is cached; missing weights disable inference instead of producing random predictions.
 - Results are read from saved evaluation files, not hardcoded.
 
+## Checkpoint 8 — External validation and research analysis
+
+**Status:** Completed as an evidence audit on 2026-12-06. No external dataset was downloaded or evaluated.
+
+- The local MATLAB simulator and PNG image folders were found incompatible with the primary raw 1280-sample protocol for external validation.
+- Three public candidates were assessed and rejected for now because of restricted access, sampling/taxonomy mismatch, or incompatible fault labels.
+- `reports/research_summary.md` records source links, data-compatibility findings, current implementation status, and limitations without inventing metrics.
+
 ### Next checkpoint after approval
 
-Checkpoint 8: investigate an externally sourced or Simulink dataset only when provenance, license, units, labels, and sampling are verifiable.
+Checkpoint 9: run the documented workflow in a Python 3.11 environment, execute tests, then fix only verified integration defects and prepare final reproduction/viva documentation.
