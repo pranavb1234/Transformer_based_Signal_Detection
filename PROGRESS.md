@@ -75,6 +75,15 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - Frequency stress uses newly generated 49.5/50.5 Hz data and is reported separately.
 - Aggregation records seed-level completed evaluations without changing models; no actual findings exist yet.
 
+## Checkpoint 7 — Dashboard
+
+**Status:** Implemented on 2026-12-06; not launched because Python 3.11 is unavailable on PATH and no trained checkpoint exists.
+
+- `app.py` provides Simulator, CSV classification, and Experiment results tabs.
+- CSV input is restricted to exactly 1280 finite one-row/one-column per-unit samples at 6400 Hz.
+- Model loading is cached; missing weights disable inference instead of producing random predictions.
+- Results are read from saved evaluation files, not hardcoded.
+
 ### Next checkpoint after approval
 
-Checkpoint 7: build the Streamlit dashboard only after a trained checkpoint exists for meaningful inference.
+Checkpoint 8: investigate an externally sourced or Simulink dataset only when provenance, license, units, labels, and sampling are verifiable.

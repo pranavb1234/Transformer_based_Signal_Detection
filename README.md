@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 5 comparison code is implemented, but no training has run because Python 3.11 is not installed on this computer.
+Checkpoint 7 dashboard code is implemented, but no training or dashboard launch has run because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -114,6 +114,10 @@ Each run has its own checkpoint, configuration, logs, and output directory. No c
 `src.evaluate` restores an existing frozen torch checkpoint and reports held-out test accuracy, macro-F1, per-class F1, a confusion matrix, failure records, and single-window inference latency. It also derives clean/40/30/20/10 dB noise stress tests from the same held-out clean parents and separately generates 49.5 Hz and 50.5 Hz frequency-shift stress data. It does not train, tune, or alter checkpoints.
 
 Use `python -m src.evaluate --aggregate artifacts --output reports/evaluation_runs.json` after evaluating multiple frozen runs to collect the seed-level records for an ablation table. Comparisons are valid only where the same dataset manifest and held-out parents were used.
+
+## Dashboard
+
+Start the dashboard with `streamlit run app.py`. The simulator displays a generated waveform, prediction, softmax scores, cycle RMS, and CPU inference time. CSV classification accepts only exactly 1280 finite per-unit samples at 6400 Hz. The results tab reads only saved `test_metrics.json` files. If no valid checkpoint exists, inference is disabled with a helpful message—there are never random predictions.
 
 ## Existing-data audit
 
