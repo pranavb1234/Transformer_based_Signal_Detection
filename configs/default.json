@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "signal": {
+    "nominal_frequency_hz": 50.0,
+    "sampling_frequency_hz": 6400,
+    "window_samples": 1280,
+    "per_unit_nominal_peak": 1.0
+  },
+  "classes": [
+    "Normal",
+    "Sag",
+    "Swell",
+    "Interruption",
+    "Harmonics",
+    "Flicker",
+    "OscillatoryTransient",
+    "SagHarmonics",
+    "SwellHarmonics"
+  ],
+  "split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15,
+    "split_by_parent_before_augmentation": true
+  },
+  "dataset": {
+    "smoke_examples_per_class": 100,
+    "full_examples_per_class": 2000,
+    "noise_snr_db": ["clean", 30, 40]
+  },
+  "model": {
+    "embedding_dimension": 64,
+    "patch_lengths": [16, 64, 128],
+    "transformer_blocks": 3,
+    "attention_heads": 4,
+    "ffn_dimension": 128,
+    "dropout": 0.1
+  }
+}
