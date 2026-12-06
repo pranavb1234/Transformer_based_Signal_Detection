@@ -39,6 +39,15 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - The writer refuses to overwrite a populated output folder.
 - Tests cover parent overlap, class coverage, shapes/dtypes, reproducibility, persisted NPZ format, and PyTorch DataLoader batches.
 
+## Checkpoint 3 — Plain transformer baseline
+
+**Status:** Implemented on 2026-12-06; not executed because Python 3.11 is unavailable on PATH.
+
+- The single-scale model uses 64-sample patches: `[B,1280] → [B,20,64] → [B,21,64] → [B,9]` logits.
+- Training uses AdamW, validation macro-F1, patience-7 early stopping, saved best weights, JSON logs, and learning-curve plots.
+- Training intentionally constructs only train and validation loaders; the held-out test NPZ is not loaded.
+- A tiny eight-record overfit CLI and forward/backward shape tests are included but unrun.
+
 ### Next checkpoint after approval
 
-Checkpoint 3: implement the plain single-scale temporal-transformer baseline, training CLI, validation macro-F1, early stopping, and smoke-only training checks. Keep the test split untouched.
+Checkpoint 4: implement the multi-scale CAMST model with configurable cycle-aware attention bias and smoke-only training.

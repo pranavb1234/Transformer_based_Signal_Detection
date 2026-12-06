@@ -162,12 +162,17 @@ def load_split(dataset_dir: Path, split: str) -> SplitData:
         return SplitData(data["X"], data["y"], data["parent_ids"], data["variants"])
 
 
-def make_dataloaders(dataset_dir: Path, batch_size: int = 64, num_workers: int = 0) -> dict[str, DataLoader[Any]]:
-    """Create standard loaders; shuffle training only and never alter amplitudes."""
+def make_dataloaders(
+    dataset_dir: Path, batch_size: int = 64, num_workers: int = 0, splits: Iterable[str] = SPLITS
+) -> dict[str, DataLoader[Any]]:
+    """Create requested loaders; callers can exclude held-out test data entirely."""
 
+    selected_splits = tuple(splits)
+    if not set(selected_splits).issubset(SPLITS):
+        raise ValueError(f"splits must be selected from {SPLITS}.")
     return {
         split: DataLoader(WaveformDataset(load_split(dataset_dir, split)), batch_size=batch_size, shuffle=split == "train", num_workers=num_workers)
-        for split in SPLITS
+        for split in selected_splits
     }
 
 

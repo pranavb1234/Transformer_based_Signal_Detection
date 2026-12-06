@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 2 is implemented: raw dataset generation, leakage-safe parent splits, manifests, and tests. It has not been executed locally because Python 3.11 is not installed on this computer.
+Checkpoint 3 is implemented: a plain single-scale temporal-transformer baseline and training workflow. It has not been executed locally because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -47,6 +47,7 @@ These commands will become available as their checkpoints are implemented:
 ```powershell
 python -m src.signals --plot reports/waveform_examples.png
 python -m src.dataset --mode smoke --output data/smoke
+python -m src.train --dataset data/smoke --run-dir artifacts/plain_transformer_smoke --max-epochs 3
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
@@ -71,6 +72,12 @@ The orange region in the figure marks the event interval where one exists. Flick
 Create the smoke dataset with `python -m src.dataset --mode smoke --output data/smoke`. The command refuses to overwrite a non-empty output directory. Each split contains an NPZ file with `X` (`float32`, `[examples, 1280]`), `y` (`int64`), `parent_ids`, and noise `variants`, alongside `metadata.csv`, `class_map.json`, and `split_manifest.json`.
 
 The dataset first assigns every clean parent ID to a 70/15/15 train/validation/test split separately for each class. It then creates clean, 30 dB, and 40 dB noise derivatives within that assigned split. This prevents noise variants of the same parent waveform appearing in more than one split. The measured noise power follows `mean(clean²) / 10^(SNR_dB/10)`.
+
+## Plain-transformer baseline
+
+The baseline input is `[B, 1280]`. It creates twenty non-overlapping 64-sample patches, projects them to `[B, 20, 64]`, prepends a learned CLS token, and adds learned positions to produce `[B, 21, 64]`. Three standard transformer encoder blocks return `[B, 21, 64]`; the final normalized CLS token becomes nine logits `[B, 9]`. Cross-entropy receives these logits directly, while softmax is reserved for inference.
+
+Training loads only `train.npz` and `validation.npz`; it does not load `test.npz`. It selects the best saved checkpoint using validation macro-F1, applies patience-7 early stopping, and saves the run configuration, epoch history, checkpoint, summary, and learning curves. Use `python -m src.train --dataset data/smoke --tiny-overfit` before a smoke run to check whether an eight-record training batch can be memorized.
 
 ## Existing-data audit
 
