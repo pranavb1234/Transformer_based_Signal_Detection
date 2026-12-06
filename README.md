@@ -50,6 +50,7 @@ python -m src.dataset --mode smoke --output data/smoke
 python -m src.train --dataset data/smoke --run-dir artifacts/plain_transformer_smoke --max-epochs 3
 python -m src.train --architecture camst --dataset data/smoke --run-dir artifacts/camst_smoke --max-epochs 3
 python -m src.baselines --dataset data/smoke --run-dir artifacts/dwt_svm_smoke
+python -m src.evaluate --run-dir artifacts/camst_smoke --dataset data/smoke --output artifacts/camst_evaluation_smoke
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
@@ -107,6 +108,12 @@ python -m src.experiments --dataset data/smoke --output artifacts/transformer_co
 ```
 
 Each run has its own checkpoint, configuration, logs, and output directory. No command loads the test split; held-out testing belongs to the next evaluation checkpoint. CNN/DWT methods are comparison baselines, not mandatory CAMST preprocessing.
+
+## Held-out evaluation
+
+`src.evaluate` restores an existing frozen torch checkpoint and reports held-out test accuracy, macro-F1, per-class F1, a confusion matrix, failure records, and single-window inference latency. It also derives clean/40/30/20/10 dB noise stress tests from the same held-out clean parents and separately generates 49.5 Hz and 50.5 Hz frequency-shift stress data. It does not train, tune, or alter checkpoints.
+
+Use `python -m src.evaluate --aggregate artifacts --output reports/evaluation_runs.json` after evaluating multiple frozen runs to collect the seed-level records for an ablation table. Comparisons are valid only where the same dataset manifest and held-out parents were used.
 
 ## Existing-data audit
 

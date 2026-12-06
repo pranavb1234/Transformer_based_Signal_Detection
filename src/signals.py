@@ -68,10 +68,12 @@ def _event_bounds(rng: np.random.Generator) -> tuple[int, int]:
     return start, start + duration
 
 
-def _base_signal(rng: np.random.Generator) -> tuple[NDArray[np.float64], dict[str, float]]:
+def _base_signal(
+    rng: np.random.Generator, frequency_range_hz: tuple[float, float] = (49.8, 50.2)
+) -> tuple[NDArray[np.float64], dict[str, float]]:
     """Build common non-label-defining acquisition variation for every class."""
 
-    frequency_hz = float(rng.uniform(49.8, 50.2))
+    frequency_hz = float(rng.uniform(*frequency_range_hz))
     phase_rad = float(rng.uniform(0.0, 2.0 * np.pi))
     dc_offset_pu = float(rng.uniform(-0.02, 0.02))
     gain = float(rng.uniform(0.98, 1.02))
@@ -101,7 +103,9 @@ def _harmonic_waveform(
     return waveform, parameters
 
 
-def generate_clean(label: ClassName, rng: np.random.Generator) -> SignalSample:
+def generate_clean(
+    label: ClassName, rng: np.random.Generator, frequency_range_hz: tuple[float, float] = (49.8, 50.2)
+) -> SignalSample:
     """Generate one clean parent waveform for a valid mutually exclusive label.
 
     The returned data is float32 but calculations are float64 until the final
@@ -112,7 +116,7 @@ def generate_clean(label: ClassName, rng: np.random.Generator) -> SignalSample:
     if label not in CLASS_NAMES:
         raise ValueError(f"Unknown class {label!r}; choose one of {CLASS_NAMES}.")
 
-    base, nuisance = _base_signal(rng)
+    base, nuisance = _base_signal(rng, frequency_range_hz)
     time_s = np.arange(WINDOW_SAMPLES, dtype=np.float64) / FS_HZ
     metadata: dict[str, Any] = {"class_name": label, **nuisance, "event_start": None, "event_end": None}
     waveform = base.copy()

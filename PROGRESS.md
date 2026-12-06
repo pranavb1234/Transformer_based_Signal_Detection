@@ -66,6 +66,15 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - `src.experiments` schedules four frozen transformer variants for separate output folders and seeds 42/43/44.
 - No metrics, runtime, or training-completion claim has been made; all test data remains unread.
 
+## Checkpoint 6 — Evaluation and ablation
+
+**Status:** Implemented on 2026-12-06; not executed because Python 3.11 is unavailable on PATH and no trained checkpoints exist.
+
+- Evaluation restores frozen torch checkpoints and writes held-out metrics, per-class F1, confusion matrices, failure records, noise/frequency stress outputs, and a documented latency protocol.
+- Noise tests reuse only held-out clean parents; 20/10 dB variants are created for evaluation, never training.
+- Frequency stress uses newly generated 49.5/50.5 Hz data and is reported separately.
+- Aggregation records seed-level completed evaluations without changing models; no actual findings exist yet.
+
 ### Next checkpoint after approval
 
-Checkpoint 6: evaluate only completed, frozen runs on held-out test parents, including noise/frequency stress tests and latency benchmarks.
+Checkpoint 7: build the Streamlit dashboard only after a trained checkpoint exists for meaningful inference.
