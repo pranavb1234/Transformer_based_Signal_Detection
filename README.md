@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 3 is implemented: a plain single-scale temporal-transformer baseline and training workflow. It has not been executed locally because Python 3.11 is not installed on this computer.
+Checkpoint 4 is implemented: CAMST, a multi-scale temporal transformer with optional nominal-cycle attention bias. It has not been executed locally because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -48,6 +48,7 @@ These commands will become available as their checkpoints are implemented:
 python -m src.signals --plot reports/waveform_examples.png
 python -m src.dataset --mode smoke --output data/smoke
 python -m src.train --dataset data/smoke --run-dir artifacts/plain_transformer_smoke --max-epochs 3
+python -m src.train --architecture camst --dataset data/smoke --run-dir artifacts/camst_smoke --max-epochs 3
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
@@ -78,6 +79,21 @@ The dataset first assigns every clean parent ID to a 70/15/15 train/validation/t
 The baseline input is `[B, 1280]`. It creates twenty non-overlapping 64-sample patches, projects them to `[B, 20, 64]`, prepends a learned CLS token, and adds learned positions to produce `[B, 21, 64]`. Three standard transformer encoder blocks return `[B, 21, 64]`; the final normalized CLS token becomes nine logits `[B, 9]`. Cross-entropy receives these logits directly, while softmax is reserved for inference.
 
 Training loads only `train.npz` and `validation.npz`; it does not load `test.npz`. It selects the best saved checkpoint using validation macro-F1, applies patience-7 early stopping, and saves the run configuration, epoch history, checkpoint, summary, and learning curves. Use `python -m src.train --dataset data/smoke --tiny-overfit` before a smoke run to check whether an eight-record training batch can be memorized.
+
+## CAMST multi-scale model
+
+CAMST uses three non-overlapping raw-waveform streams: 16 samples (80 tokens), 64 samples (20), and 128 samples (10). Separate linear projections and learned scale embeddings are combined with sinusoidal positions based on each patch center in the same sample-coordinate system. A CLS token makes 111 tokens total.
+
+Each of the three pre-norm blocks uses four explicit attention heads with 16-dimensional queries/keys. The configurable relative bias is `none`, `distance`, or `full`; full mode adds the nominal-cycle cosine term and a learned locality penalty. CLS-to-token bias is always zero. This encodes nominal 50 Hz cycle alignment only: it is not phase measurement, frequency estimation, or a physics-constrained loss. One-cycle-separated patches share the cosine component because their center separation differs by 128 samples.
+
+Use these smoke-only ablations after Python setup:
+
+```powershell
+python -m src.train --architecture camst --patch-mode multi --bias-mode none --dataset data/smoke --run-dir artifacts/camst_a_smoke --max-epochs 3
+python -m src.train --architecture camst --patch-mode multi --bias-mode distance --dataset data/smoke --run-dir artifacts/camst_b_smoke --max-epochs 3
+python -m src.train --architecture camst --patch-mode multi --bias-mode full --dataset data/smoke --run-dir artifacts/camst_c_smoke --max-epochs 3
+python -m src.models --plot-bias reports/cycle_bias_head0.png --head 0
+```
 
 ## Existing-data audit
 

@@ -17,7 +17,7 @@ from torch.optim import AdamW
 from torch.utils.data import DataLoader
 
 from src.dataset import make_dataloaders
-from src.models import PlainTemporalTransformer
+from src.models import CAMST, PlainTemporalTransformer
 
 
 def set_seed(seed: int) -> None:
@@ -79,6 +79,31 @@ def parameter_count(model: nn.Module) -> int:
     return sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
 
 
+def build_model(config: dict[str, Any], architecture: str, patch_mode: str, bias_mode: str) -> nn.Module:
+    """Build either the single-scale baseline or an ablation-configured CAMST."""
+
+    common = {
+        "window_samples": config["signal"]["window_samples"],
+        "embedding_dimension": config["model"]["embedding_dimension"],
+        "blocks": config["model"]["transformer_blocks"],
+        "attention_heads": config["model"]["attention_heads"],
+        "ffn_dimension": config["model"]["ffn_dimension"],
+        "dropout": config["model"]["dropout"],
+        "num_classes": len(config["classes"]),
+    }
+    if architecture == "plain":
+        return PlainTemporalTransformer(patch_size=config["training"]["baseline_patch_size"], **common)
+    if architecture == "camst":
+        return CAMST(
+            patch_mode=patch_mode,
+            bias_mode=bias_mode,
+            sampling_frequency_hz=config["signal"]["sampling_frequency_hz"],
+            nominal_frequency_hz=config["signal"]["nominal_frequency_hz"],
+            **common,
+        )
+    raise ValueError("architecture must be 'plain' or 'camst'.")
+
+
 def plot_learning_curves(history: list[dict[str, float]], output_path: Path) -> None:
     """Save loss and validation-score plots from actual recorded epoch history."""
 
@@ -98,7 +123,14 @@ def plot_learning_curves(history: list[dict[str, float]], output_path: Path) -> 
 
 
 def train_plain_baseline(
-    dataset_dir: Path, run_dir: Path, config: dict[str, Any], seed: int, max_epochs: int | None = None
+    dataset_dir: Path,
+    run_dir: Path,
+    config: dict[str, Any],
+    seed: int,
+    max_epochs: int | None = None,
+    architecture: str = "plain",
+    patch_mode: str = "multi",
+    bias_mode: str = "full",
 ) -> dict[str, Any]:
     """Train on train, select by validation macro-F1, and never load test data."""
 
@@ -109,16 +141,7 @@ def train_plain_baseline(
     training = config["training"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     loaders = make_dataloaders(dataset_dir, batch_size=training["batch_size"], splits=("train", "validation"))
-    model = PlainTemporalTransformer(
-        window_samples=config["signal"]["window_samples"],
-        patch_size=training["baseline_patch_size"],
-        embedding_dimension=config["model"]["embedding_dimension"],
-        blocks=config["model"]["transformer_blocks"],
-        attention_heads=config["model"]["attention_heads"],
-        ffn_dimension=config["model"]["ffn_dimension"],
-        dropout=config["model"]["dropout"],
-        num_classes=len(config["classes"]),
-    ).to(device)
+    model = build_model(config, architecture, patch_mode, bias_mode).to(device)
     optimizer = AdamW(model.parameters(), lr=training["learning_rate"], weight_decay=training["weight_decay"])
     epochs = max_epochs if max_epochs is not None else training["max_epochs"]
     best_f1, best_epoch, wait = -float("inf"), 0, 0
@@ -149,6 +172,9 @@ def train_plain_baseline(
 
     summary = {
         "seed": seed,
+        "architecture": architecture,
+        "patch_mode": patch_mode if architecture == "camst" else "single",
+        "bias_mode": bias_mode if architecture == "camst" else "none",
         "device": str(device),
         "parameter_count": parameter_count(model),
         "best_epoch": best_epoch,
@@ -163,7 +189,9 @@ def train_plain_baseline(
     return summary
 
 
-def tiny_batch_overfit(dataset_dir: Path, config: dict[str, Any], seed: int, steps: int = 100) -> dict[str, float]:
+def tiny_batch_overfit(
+    dataset_dir: Path, config: dict[str, Any], seed: int, steps: int = 100, architecture: str = "plain", patch_mode: str = "multi", bias_mode: str = "full"
+) -> dict[str, float]:
     """Sanity-check that the model can learn eight training records; no test data is read."""
 
     set_seed(seed)
@@ -171,14 +199,7 @@ def tiny_batch_overfit(dataset_dir: Path, config: dict[str, Any], seed: int, ste
     loader = make_dataloaders(dataset_dir, batch_size=8, splits=("train",))["train"]
     waveforms, labels = next(iter(loader))
     waveforms, labels = waveforms.to(device), labels.to(device)
-    model = PlainTemporalTransformer(
-        embedding_dimension=config["model"]["embedding_dimension"],
-        blocks=config["model"]["transformer_blocks"],
-        attention_heads=config["model"]["attention_heads"],
-        ffn_dimension=config["model"]["ffn_dimension"],
-        dropout=0.0,
-        num_classes=len(config["classes"]),
-    ).to(device)
+    model = build_model(config, architecture, patch_mode, bias_mode).to(device)
     optimizer = AdamW(model.parameters(), lr=config["training"]["learning_rate"])
     criterion = nn.CrossEntropyLoss()
     for _ in range(steps):
@@ -198,12 +219,15 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="Training seed.")
     parser.add_argument("--max-epochs", type=int, default=None, help="Optional lower limit for smoke experiments.")
     parser.add_argument("--tiny-overfit", action="store_true", help="Run the eight-sample overfit check only.")
+    parser.add_argument("--architecture", choices=("plain", "camst"), default="plain", help="Classifier to train.")
+    parser.add_argument("--patch-mode", choices=("single", "multi"), default="multi", help="CAMST patch-stream ablation.")
+    parser.add_argument("--bias-mode", choices=("none", "distance", "full"), default="full", help="CAMST attention-bias ablation.")
     arguments = parser.parse_args()
     config = json.loads(arguments.config.read_text(encoding="utf-8"))
     if arguments.tiny_overfit:
-        print(json.dumps(tiny_batch_overfit(arguments.dataset, config, arguments.seed), indent=2))
+        print(json.dumps(tiny_batch_overfit(arguments.dataset, config, arguments.seed, architecture=arguments.architecture, patch_mode=arguments.patch_mode, bias_mode=arguments.bias_mode), indent=2))
     else:
-        print(json.dumps(train_plain_baseline(arguments.dataset, arguments.run_dir, config, arguments.seed, arguments.max_epochs), indent=2))
+        print(json.dumps(train_plain_baseline(arguments.dataset, arguments.run_dir, config, arguments.seed, arguments.max_epochs, arguments.architecture, arguments.patch_mode, arguments.bias_mode), indent=2))
 
 
 if __name__ == "__main__":

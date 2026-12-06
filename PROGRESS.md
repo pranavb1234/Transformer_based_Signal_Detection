@@ -48,6 +48,15 @@ Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable
 - Training intentionally constructs only train and validation loaders; the held-out test NPZ is not loaded.
 - A tiny eight-record overfit CLI and forward/backward shape tests are included but unrun.
 
+## Checkpoint 4 — Multi-scale and cycle-aware model
+
+**Status:** Implemented on 2026-12-06; not executed because Python 3.11 is unavailable on PATH.
+
+- CAMST uses P=16/64/128 streams, resulting in 80+20+10 patch tokens plus CLS = 111 tokens.
+- It implements explicit Q/K/V attention and configurable `none`, `distance`, and `full` bias modes; the latter follows the requested nominal-cycle cosine and locality equation.
+- Tests cover token and attention shapes, attention normalization, CLS-bias zeroing, bias symmetry, gradients, and disabled-bias output.
+- The training CLI can run smoke-only CAMST variants without loading the test split, and `python -m src.models` writes a relative-bias diagnostic plot.
+
 ### Next checkpoint after approval
 
-Checkpoint 4: implement the multi-scale CAMST model with configurable cycle-aware attention bias and smoke-only training.
+Checkpoint 5: add historical CNN/DWT+SVM baselines and run frozen-config comparisons only after the simulator and smoke workflow have been executed.
