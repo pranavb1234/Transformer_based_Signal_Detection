@@ -4,7 +4,7 @@ An understandable, reproducible research prototype for classifying power-quality
 
 ## Current status
 
-Checkpoint 1 is implemented: waveform simulation, clean-example plotting, and unit tests. It has not been executed locally because Python 3.11 is not installed on this computer.
+Checkpoint 2 is implemented: raw dataset generation, leakage-safe parent splits, manifests, and tests. It has not been executed locally because Python 3.11 is not installed on this computer.
 
 The existing `Dataset/train` and `Dataset/val` folders contain S-Transform PNG images. They are preserved unchanged as possible inputs to a separately reported historical image/CNN baseline; they will **not** be used as raw waveform data for CAMST. The primary experiment will generate and retain raw per-unit voltage waveforms.
 
@@ -46,7 +46,7 @@ These commands will become available as their checkpoints are implemented:
 
 ```powershell
 python -m src.signals --plot reports/waveform_examples.png
-python -m src.dataset --help
+python -m src.dataset --mode smoke --output data/smoke
 python -m src.train --help
 python -m src.evaluate --help
 streamlit run app.py
@@ -65,6 +65,12 @@ pytest tests/test_signals.py
 ```
 
 The orange region in the figure marks the event interval where one exists. Flicker is an exception: it is a full-window low-frequency amplitude modulation, so its 0.2-second window may not fully expose slow flicker behaviour.
+
+## Dataset format and splits
+
+Create the smoke dataset with `python -m src.dataset --mode smoke --output data/smoke`. The command refuses to overwrite a non-empty output directory. Each split contains an NPZ file with `X` (`float32`, `[examples, 1280]`), `y` (`int64`), `parent_ids`, and noise `variants`, alongside `metadata.csv`, `class_map.json`, and `split_manifest.json`.
+
+The dataset first assigns every clean parent ID to a 70/15/15 train/validation/test split separately for each class. It then creates clean, 30 dB, and 40 dB noise derivatives within that assigned split. This prevents noise variants of the same parent waveform appearing in more than one split. The measured noise power follows `mean(clean²) / 10^(SNR_dB/10)`.
 
 ## Existing-data audit
 

@@ -30,6 +30,15 @@
 
 Checkpoint 1 has been implemented but not run because Python 3.11 is unavailable on PATH. It includes the nine-class waveform equations, separate Gaussian noise, clean-example plotting, and tests for shape, finiteness, determinism, event bounds, RMS ordering, harmonic spectral energy, and measured SNR. No training code was added.
 
+## Checkpoint 2 — Dataset and leakage-safe splits
+
+**Status:** Implemented on 2026-12-06; not executed because Python 3.11 is unavailable on PATH.
+
+- `src.dataset` creates raw float32 waveforms, int64 labels, CSV metadata, a class map, and a split manifest.
+- Parent IDs are split stratified by class before clean/30/40 dB derivatives are made.
+- The writer refuses to overwrite a populated output folder.
+- Tests cover parent overlap, class coverage, shapes/dtypes, reproducibility, persisted NPZ format, and PyTorch DataLoader batches.
+
 ### Next checkpoint after approval
 
-Checkpoint 2: create leakage-safe parent-level train/validation/test splits and a smoke dataset. Do not train a model.
+Checkpoint 3: implement the plain single-scale temporal-transformer baseline, training CLI, validation macro-F1, early stopping, and smoke-only training checks. Keep the test split untouched.
